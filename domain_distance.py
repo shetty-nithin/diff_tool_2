@@ -7,7 +7,7 @@ import numpy as np
 
 WARNING_SCALE = 0.05
 FAILURE_SCALE = 0.02
-CONTAMINATION_SCALE = 0.005
+CONTAMINATION_SCALE = 0.01
 
 # Relative importance of each domain
 WARNING_WEIGHT = 0.30
@@ -15,8 +15,8 @@ FAILURE_WEIGHT = 0.40
 CONTAMINATION_WEIGHT = 0.30
 
 # Balance between baseline NED and domain-aware distance
-NED_WEIGHT = 0.50
-DOMAIN_WEIGHT = 0.50
+NED_WEIGHT = 0.70
+DOMAIN_WEIGHT = 0.30
 
 
 # ============================================================
