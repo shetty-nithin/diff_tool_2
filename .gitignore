@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Data
+inputs/
+input/
+outputs/
+output/
+test_datasets/
+
+# PyInstaller build artifacts
+build/
+dist/
+*.spec
+
+# Mac system files
+.DS_Store
+**/.DS_Store
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
