@@ -12,6 +12,8 @@ __pycache__/
 .DS_Store
 **/.DS_Store
 
+inputs/
+
 # Output files (generated at runtime, not source code)
 outputs/
 

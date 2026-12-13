@@ -1,1 +1,0 @@
-../../../../../../../Resources/PyQt6/Qt6/qml/QtQuick/Controls/FluentWinUI3/TextArea.qml

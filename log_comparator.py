@@ -19,7 +19,6 @@ The best algorithm and k are selected by consensus across all three metrics.
 import os
 import json
 import importlib.util
-import re
 
 import warnings
 from sklearn.exceptions import ConvergenceWarning
@@ -61,7 +60,6 @@ class LogComparator:
         self._D             = None      # NxN distance matrix (numpy array)
         self._filenames     = []        # ordered list of filenames
 
-        os.makedirs(os.path.join("outputs", "pairwise_diffs"), exist_ok=True)
         os.makedirs(os.path.join("outputs", "graphs"),         exist_ok=True)
 
     # =========================================================================
@@ -95,16 +93,10 @@ class LogComparator:
         for file_a, file_b in itertools.combinations(log_files, 2):
             path_a      = os.path.join(log_dir, file_a)
             path_b      = os.path.join(log_dir, file_b)
-            output_stem = os.path.join(
-                self.output_dir,
-                f"{file_a}_vs_{file_b}".replace(".log", "")
-            )
 
-            #print(f"  {file_a}  vs  {file_b} ...", end=" ", flush=True)
             try:
-                vec = patience_diff(path_a, path_b, output_stem)
+                vec = patience_diff(path_a, path_b)
                 self.results[(file_a, file_b)] = vec
-                #print(f"done  (distance={vec.overall_distance:.4f})")
             except Exception as e:
                 print(f"ERROR: {e}")
 
@@ -192,9 +184,9 @@ class LogComparator:
         """
         _require_sklearn()
         import numpy as np
-        from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
+        #from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
         from sklearn.preprocessing import StandardScaler
-        from sklearn.decomposition import PCA
+        #from sklearn.decomposition import PCA
 
         if not self.results:
             print("[LogComparator] No results. Run compare_pairwise() first.")
@@ -490,7 +482,7 @@ class LogComparator:
         """
         from sklearn.mixture import GaussianMixture
         from sklearn.metrics import silhouette_score, davies_bouldin_score, calinski_harabasz_score
-        from sklearn.preprocessing import StandardScaler
+        #from sklearn.preprocessing import StandardScaler
         import numpy as np
 
         # ── EARLY EXIT: zero/NaN variance in scaled features ──────────────

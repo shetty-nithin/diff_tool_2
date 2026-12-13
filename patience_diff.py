@@ -5,9 +5,8 @@ from collections import defaultdict
 import bisect
 
 
-def patience_diff(file_a, file_b, output_file):
+def patience_diff(file_a, file_b, output_file=None, output_format=None):
     is_updated_required = False
-    is_html_output = True
 
     # =========================================================================
     # SECTION 1 — Load Files
@@ -478,15 +477,9 @@ def patience_diff(file_a, file_b, output_file):
     # =========================================================================
     # SECTION 13 — Output
     # =========================================================================
-    if is_html_output:
-        render_diff_to_html(
-            final_ops_html,
-            file_a,
-            file_b,
-            output_file + ".html",
-            stats
-        )
-    else:
+    if output_format == "html" and output_file:
+        render_diff_to_html(final_ops_html, file_a, file_b, output_file + ".html", stats)
+    elif output_format == "text" and output_file:
         render_diff_to_text(final_ops_html, output_file)
 
     # =========================================================================

@@ -11,7 +11,7 @@ def render_diff_to_html(ops, file_a, file_b, output_path, stats):
                 }}
                 .header-card {{ 
                     background: #eef2f6;
-                    padding: 10 20px;
+                    padding: 10px 20px;
                     border-radius: 10px;
                     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
                     margin-bottom: 30px;

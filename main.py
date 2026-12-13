@@ -12,7 +12,6 @@ import os
 import sys
 import time
 
-
 def run_two_file_diff(file_1, file_2):
     """
     MODE 1 — Two specific files.
@@ -34,17 +33,15 @@ def run_two_file_diff(file_1, file_2):
     output_stem = os.path.join("outputs", f"{name_1}_vs_{name_2}")
 
     start = time.perf_counter()
-    patience_diff(file_1, file_2, output_stem)
+    patience_diff(file_1, file_2, output_stem, "html")
     elapsed = time.perf_counter() - start
 
     print("\n" + "\033[92m" + " Diff generated successfully ".center(50, "-"))
-    print(f"{'Algorithm':15}: Patience algorithm")
     print(f"{'File A':15}: {file_1}")
     print(f"{'File B':15}: {file_2}")
     print(f"{'Output':15}: {output_stem}.html")
     print(f"{'Execution time':15}: {elapsed:.6f}s")
     print("-" * 50 + "\033[0m" + "\n")
-
 
 def run_multi_file_cluster(log_dir):
     """
@@ -90,11 +87,10 @@ def run_multi_file_cluster(log_dir):
     print(f"{'Algorithm':15}: {cmp.algorithm_used}")
     print(f"{'Diff time':15}: {elapsed_diff:.6f}s")
     print(f"{'Cluster time':15}: {elapsed_cluster:.6f}s")
-    print(f"{'Clusters':15}: outputs/clusters.json")
-    print(f"{'Scatter':15}: outputs/graphs/scatter.png")
-    print(f"{'Dendrogram':15}: outputs/graphs/dendrogram.png")
+    #print(f"{'Clusters':15}: outputs/clusters.json")
+    #print(f"{'Scatter':15}: outputs/graphs/scatter.png")
+    #print(f"{'Dendrogram':15}: outputs/graphs/dendrogram.png")
     print("-" * 50 + "\033[0m" + "\n")
-
 
 def main():
     args = sys.argv[1:]
@@ -126,7 +122,6 @@ def main():
         print("  Two files   → python main.py <file_a> <file_b>")
         print("  Directory   → python main.py <log_directory>")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()
