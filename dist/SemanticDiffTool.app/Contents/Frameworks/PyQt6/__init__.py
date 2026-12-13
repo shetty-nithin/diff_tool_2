@@ -1,1 +1,0 @@
-../../Resources/PyQt6/__init__.py

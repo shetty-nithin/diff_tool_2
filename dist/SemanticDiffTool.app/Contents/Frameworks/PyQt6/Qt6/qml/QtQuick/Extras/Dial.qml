@@ -1,1 +1,0 @@
-../../../../../../Resources/PyQt6/Qt6/qml/QtQuick/Extras/Dial.qml
