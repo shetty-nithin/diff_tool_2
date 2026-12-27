@@ -14,7 +14,6 @@ import numpy as np
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
-
 def complete_linkage(D, theta):
     """D: square distance matrix. Returns a list of groups (lists of row indices)."""
     n = D.shape[0]
@@ -26,7 +25,6 @@ def complete_linkage(D, theta):
     for i, lab in enumerate(labels):
         groups.setdefault(lab, []).append(i)
     return sorted(groups.values(), key=lambda g: (-len(g), g[0]))
-
 
 def representative(members, D):
     """Member with the minimal average distance to the others (paper Sec 3.4)."""

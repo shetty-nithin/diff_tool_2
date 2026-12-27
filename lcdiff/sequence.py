@@ -19,17 +19,12 @@ LCS is computed EXACTLY with Myers' O(ND) algorithm (Algorithmica 1986; used by 
   * D = number of edits; the search stops as soon as D would exceed max_dist*(|A|+|B|),
     so a pair that is clearly different costs little. Above max_dist the returned value
     is only a LOWER bound (it is only ever compared with seq_eps, never reported).
-
-Why not the patience diff here? Patience diff maximises the number of UNIQUE-line anchors,
-not the number of matched lines; a few moved unique lines can misalign a repeated region
-and overstate the distance. It is kept for the readable two-file HTML view.
 """
 
 import math
 from concurrent.futures import ProcessPoolExecutor
 
 _STATE = None
-
 
 def seq_distance(A, B, max_dist=1.0):
     if A == B:
@@ -65,17 +60,14 @@ def seq_distance(A, B, max_dist=1.0):
                 return round(d / total, 6)   # d edits = n + m - 2*LCS
     return round((d_max + 1) / total, 6)     # lower bound: distance > max_dist
 
-
 def _init(texts, max_dist):
     global _STATE
     _STATE = (texts, max_dist)
-
 
 def _task(pair):
     a, b = pair
     texts, max_dist = _STATE
     return a, b, seq_distance(texts[a], texts[b], max_dist)
-
 
 class SeqEngine:
     """Computes seq_distance for many pairs in parallel; each pair is computed once."""

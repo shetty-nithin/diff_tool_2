@@ -11,7 +11,7 @@ Commands
   python main.py diff A.log B.log           side-by-side HTML diff of two files
   python main.py validate DIR [DIR ...]     compare day-by-day result with a one-shot run
 
-Shorthand: python main.py A.log B.log -> diff        python main.py DIR -> add
+Shorthand: python main.py DIR -> add
 Options:   --kb DIR (default knowledge_base)  --workers N  --ext .log,.txt
 First add: --theta 0.5  --seq-eps 0.30  --min-df 2  --contrast  --no-order
 """
@@ -19,12 +19,9 @@ First add: --theta 0.5  --seq-eps 0.30  --min-df 2  --contrast  --no-order
 import argparse
 import os
 import sys
-import time
-
 from lcdiff.loader import default_workers
 
 GREEN, YELLOW, RED, RESET = "\033[92m", "\033[93m", "\033[91m", "\033[0m"
-
 
 def collect(targets, exts):
     out = []
@@ -38,10 +35,8 @@ def collect(targets, exts):
             sys.exit(f"[ERROR] Not found: {t}")
     return out
 
-
 def fmt(x):
     return "   -  " if x is None else f"{x:6.3f}"
-
 
 # ---------------------------------------------------------------------------------
 def cmd_add(args):
@@ -49,6 +44,7 @@ def cmd_add(args):
     files = collect(args.targets, args.ext)
     if not files:
         sys.exit("[ERROR] No input files found.")
+
     overrides = {"theta": args.theta, "seq_eps": args.seq_eps, "min_df": args.min_df,
                  "contrast": True if args.contrast else (False if args.no_contrast else None),
                  "order_aware": False if args.no_order else None}
@@ -88,7 +84,6 @@ def cmd_add(args):
         print(f"\n  Clusters JSON: {args.output}\n")
     lc.close()
 
-
 def cmd_status(args):
     from lcdiff.logcluster import LogCluster
     lc = LogCluster(args.kb, 1)
@@ -111,7 +106,6 @@ def cmd_status(args):
         print(f"  {cid:>4} {cl['size']:>6} {cl['created_batch']:>5}  "
               f"{os.path.basename(cl['representative']):<30} {cl['note']}")
     print()
-
 
 def cmd_alerts(args):
     import re
@@ -136,14 +130,12 @@ def cmd_alerts(args):
         print(f"    {mark} {kind:<8} {line}{RESET}")
     print()
 
-
 def cmd_label(args):
     from lcdiff.logcluster import LogCluster
     lc = LogCluster(args.kb, 1)
     ok = lc.label(args.cluster_id, args.note)
     lc.close()
     print(f"Cluster {args.cluster_id}: note saved." if ok else f"[ERROR] No cluster {args.cluster_id}.")
-
 
 def cmd_export(args):
     from lcdiff.logcluster import LogCluster
@@ -152,39 +144,6 @@ def cmd_export(args):
     lc.close()
     print(f"Written: {args.output}")
 
-
-def cmd_diff(args):
-    from lcdiff.html_renderer import render_diff_to_html
-    from lcdiff.normalization import read_lines
-    from lcdiff.patience import diff_lines, display_ops
-    from lcdiff.sequence import seq_distance
-
-    a, b = args.a, args.b
-    for f in (a, b):
-        if not os.path.isfile(f):
-            sys.exit(f"[ERROR] File not found: {f}")
-    os.makedirs(args.out_dir, exist_ok=True)
-    stem = f"{os.path.splitext(os.path.basename(a))[0]}_vs_{os.path.splitext(os.path.basename(b))[0]}"
-    out = os.path.join(args.out_dir, stem + ".html")
-    t0 = time.perf_counter()
-    oa, na = read_lines(a, keep_original=True)
-    ob, nb = read_lines(b, keep_original=True)
-    res = diff_lines(na, nb)
-    vec = res.vector()
-    render_diff_to_html(display_ops(res, oa, ob), a, b, out,
-                        {"deleted": len(res.deleted), "inserted": len(res.inserted),
-                         "moved": len(res.moves), "distance": vec.overall_distance})
-    print("\n" + GREEN + " Diff generated ".center(50, "-"))
-    for k, v in [("File A", a), ("File B", b), ("Deleted", len(res.deleted)),
-                 ("Inserted", len(res.inserted)), ("Moved", len(res.moves)),
-                 ("Similarity", f"{vec.similarity_ratio:.4f}"),
-                 ("Seq distance", f"{seq_distance(na, nb):.4f}  (exact LCS, used for clustering)"),
-                 ("NED", f"{vec.overall_distance:.4f}"), ("Output", out),
-                 ("Time", f"{time.perf_counter() - t0:.4f}s")]:
-        print(f"{k:14}: {v}")
-    print("-" * 50 + RESET + "\n")
-
-
 def cmd_validate(args):
     from lcdiff.validate import run_validation
     r = run_validation(collect(args.targets, args.ext), args.kb, args.workers, args.truth)
@@ -192,7 +151,6 @@ def cmd_validate(args):
     for k, v in r.items():
         print(f"{k:30}: {v}")
     print("-" * 56 + RESET + "\n")
-
 
 # ---------------------------------------------------------------------------------
 def build_parser():
@@ -224,34 +182,32 @@ def build_parser():
     lb.add_argument("cluster_id", type=int)
     lb.add_argument("note")
 
-    d = sub.add_parser("diff", parents=[common], help="HTML diff of two files")
-    d.add_argument("a")
-    d.add_argument("b")
-    d.add_argument("--out-dir", default="outputs")
-
     v = sub.add_parser("validate", parents=[common], help="day-by-day vs one-shot")
     v.add_argument("targets", nargs="+")
     v.add_argument("--truth", help="regex on file name, group 1 = true class")
     return p
 
-
 def main():
     argv = sys.argv[1:]
-    commands = {"add", "status", "export", "alerts", "label", "diff", "validate", "-h", "--help"}
+    commands = {"add", "status", "export", "alerts", "label", "validate", "-h", "--help"}
     if argv and argv[0] not in commands:                       # shorthand forms
-        if len(argv) >= 2 and os.path.isfile(argv[0]) and os.path.isfile(argv[1]):
-            argv = ["diff"] + argv
-        elif os.path.isdir(argv[0]):
+        if os.path.isdir(argv[0]):
             argv = ["add"] + argv
     if not argv:
         print(__doc__)
         return
+
     args = build_parser().parse_args(argv)
     args.ext = tuple(e.strip().lower() for e in args.ext.split(",") if e.strip())
-    {"add": cmd_add, "status": cmd_status, "alerts": cmd_alerts, "label": cmd_label,
-     "export": cmd_export,
-     "diff": cmd_diff, "validate": cmd_validate}[args.cmd](args)
 
+    {
+        "add": cmd_add,
+        "status": cmd_status,
+        "alerts": cmd_alerts,
+        "label": cmd_label,
+        "export": cmd_export,
+        "validate": cmd_validate
+     }[args.cmd](args)
 
 if __name__ == "__main__":
     main()

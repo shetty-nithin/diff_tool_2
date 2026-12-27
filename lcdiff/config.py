@@ -32,7 +32,7 @@ class Config:
                                 # per new representative (the closest ones by cosine)
 
     # ---- Line check (extension) -----------------------------------------------------
-    alert_keywords: str = r"error|fail|fatal|exception|timeout|abort|crash|panic|denied|lost"
+    alert_keywords: str = r"error|fail|fatal|exception|timeout|abort|crash|panic|denied|lost|hang|corrupt"
                                 # regex (case-insensitive). A line already seen before is
                                 # reported as "unusual" only if it matches these keywords and
                                 # was never seen before in the file's cluster.

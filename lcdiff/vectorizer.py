@@ -14,20 +14,15 @@ similarity    cosine = dot product of two L2-normalised rows
 """
 
 from hashlib import blake2b
-
 import numpy as np
 from scipy import sparse
 
-
 def event_id(line):
-    return int.from_bytes(blake2b(line.encode("utf-8"), digest_size=8).digest(),
-                          "little", signed=True)
-
+    return int.from_bytes(blake2b(line.encode("utf-8"), digest_size=8).digest(), "little", signed=True)
 
 def event_ids(lines):
     """Sorted array of the UNIQUE event ids of a file."""
     return np.array(sorted({event_id(ln) for ln in lines}), dtype=np.int64)
-
 
 def event_weights(df, n_seq, in_baseline, contrast):
     """df, in_baseline: numpy arrays aligned with the event columns."""
@@ -37,7 +32,6 @@ def event_weights(df, n_seq, in_baseline, contrast):
         return norm_idf
     w_con = (~in_baseline).astype(float)
     return 0.5 * norm_idf + 0.5 * w_con
-
 
 def build_matrix(seqs, col_of, weights):
     """seqs: list of event-id arrays. Returns (L2-normalised CSR matrix, empty-row mask)."""
@@ -51,7 +45,6 @@ def build_matrix(seqs, col_of, weights):
     norms = np.sqrt(np.asarray(X.multiply(X).sum(axis=1)).ravel())
     inv = np.divide(1.0, norms, out=np.zeros_like(norms), where=norms > 0)
     return sparse.diags(inv) @ X, norms == 0
-
 
 def cosine_similarity(A, B, a_empty, b_empty):
     S = np.asarray((A @ B.T).todense())

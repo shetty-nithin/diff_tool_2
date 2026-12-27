@@ -15,9 +15,7 @@ import os
 import re
 import tempfile
 from collections import Counter
-
 from .knowledge_base import KnowledgeBase
-
 
 def ari(x, y):
     n = len(x)
@@ -29,7 +27,6 @@ def ari(x, y):
     maximum = (s_a + s_b) / 2
     return 1.0 if maximum == expected else (s_ij - expected) / (maximum - expected)
 
-
 def nmi(x, y):
     n = len(x)
     px, py, pxy = Counter(x), Counter(y), Counter(zip(x, y))
@@ -39,7 +36,6 @@ def nmi(x, y):
     if hx == 0 and hy == 0:
         return 1.0
     return 2 * mi / (hx + hy) if hx + hy else 0.0
-
 
 def run_validation(paths, kb_dir, workers=1, truth=None, log=print):
     from .logcluster import LogCluster

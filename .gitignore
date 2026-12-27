@@ -30,3 +30,4 @@ dist/
 # Jupyter notebooks checkpoints
 .ipynb_checkpoints/
 
+knowledge_base/knowledge_base.db

@@ -11,12 +11,12 @@ For every batch:
   2. weigh       IDF over all files seen so far + this batch; contrast vs the baseline;
                  events seen in fewer than min_df files get weight 0
   3. Stage 1     cosine distance matrix of the batch, complete linkage at theta
-  4. Stage 2     split each Stage-1 cluster by event ORDER (patience diff, seq_eps)
+  4. Stage 2     split each Stage-1 cluster by event ORDER (LCS diff, seq_eps)
   5. match       each batch cluster's representative vs the knowledge-base representatives:
                    candidates = cosine distance <= theta (closest max_candidates)
                    confirmed  = seq_distance <= seq_eps (Stage 2)
                  recurrent -> joins the known cluster; new -> added to the knowledge base
-  6. line check (production only) every file: lines never seen before (NEW) and keyword
+  6. line check  (production only) every file: lines never seen before (NEW) and keyword
                  lines never seen before in its (recurrent) cluster (UNUSUAL)
   7. store       file rows, alerts, event counts, batch statistics (one transaction)
 
@@ -27,9 +27,7 @@ import json
 import os
 import time
 from collections import Counter
-
 import numpy as np
-
 from .clustering import complete_linkage, order_split, representative
 from .config import Config
 from .knowledge_base import KnowledgeBase
@@ -46,6 +44,7 @@ class LogCluster:
         self.kb = KnowledgeBase(kb_dir)
         overrides = {k: v for k, v in (overrides or {}).items() if v is not None}
         cfg = self.kb.load_config()
+        
         if cfg is None:
             cfg = Config(**overrides)
             self.kb.save_config(cfg)
